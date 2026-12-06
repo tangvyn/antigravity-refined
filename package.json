@@ -1,0 +1,373 @@
+{
+  "name": "antigravity-refined",
+  "displayName": "Antigravity Refined",
+  "description": "%extension.description%",
+  "version": "0.1.0",
+  "publisher": "tangvyn",
+  "author": "Tangvyn",
+  "license": "MIT",
+  "icon": "resources/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "antigravity",
+    "google antigravity",
+    "gemini",
+    "secondary side bar",
+    "sidebar",
+    "refined"
+  ],
+  "main": "./dist/extension.js",
+  "l10n": "./l10n",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "antigravityRefined.togglePanel",
+        "title": "%cmd.togglePanel%",
+        "category": "Antigravity Refined"
+      },
+      {
+        "command": "antigravityRefined.togglePanel.mono",
+        "title": "%cmd.togglePanel%",
+        "icon": {
+          "light": "resources/icons/antigravity-mono-light.svg",
+          "dark": "resources/icons/antigravity-mono-dark.svg"
+        }
+      },
+      {
+        "command": "antigravityRefined.togglePanel.color",
+        "title": "%cmd.togglePanel%",
+        "icon": "resources/icons/antigravity-color.svg"
+      },
+      {
+        "command": "antigravityRefined.altAction",
+        "title": "%cmd.altAction%"
+      },
+      {
+        "command": "antigravityRefined.openControlCenter",
+        "title": "%cmd.openControlCenter%",
+        "category": "Antigravity Refined"
+      },
+      {
+        "command": "antigravityRefined.newConversation",
+        "title": "%cmd.newConversation%",
+        "category": "Antigravity Refined",
+        "icon": "$(add)"
+      },
+      {
+        "command": "antigravityRefined.pingPongFocus",
+        "title": "%cmd.pingPongFocus%",
+        "category": "Antigravity Refined"
+      },
+      {
+        "command": "antigravityRefined.sendToChat",
+        "title": "%cmd.sendToChat%",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "antigravityRefined.fixDiagnostics",
+        "title": "%cmd.fixDiagnostics%",
+        "icon": "$(wrench)"
+      },
+      {
+        "command": "antigravityRefined.explainSelection",
+        "title": "%cmd.explainSelection%",
+        "icon": "$(question)"
+      },
+      {
+        "command": "antigravityRefined.refactorSelection",
+        "title": "%cmd.refactorSelection%",
+        "icon": "$(wand)"
+      },
+      {
+        "command": "antigravityRefined.referenceFileAndLines",
+        "title": "%cmd.referenceFileAndLines%",
+        "icon": "$(references)"
+      },
+      {
+        "command": "antigravityRefined.referenceExplorerItems",
+        "title": "%cmd.referenceExplorerItems%",
+        "icon": "$(file-symlink-file)"
+      },
+      {
+        "command": "antigravityRefined.sendTerminalSelection",
+        "title": "%cmd.sendTerminalSelection%",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "antigravityRefined.reapplyPatches",
+        "title": "%cmd.reapplyPatches%",
+        "category": "Antigravity Refined"
+      },
+      {
+        "command": "antigravityRefined.restoreOriginal",
+        "title": "%cmd.restoreOriginal%",
+        "category": "Antigravity Refined"
+      },
+      {
+        "command": "antigravityRefined.toggleIconStyle",
+        "title": "%cmd.toggleIconStyle%",
+        "category": "Antigravity Refined"
+      },
+      {
+        "command": "antigravityRefined.toggleCompactMode",
+        "title": "%cmd.toggleCompactMode%",
+        "category": "Antigravity Refined"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "antigravityRefined.editorSubmenu",
+        "label": "%submenu.editor%",
+        "icon": "$(sparkle)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "antigravityRefined.togglePanel.mono",
+          "alt": "antigravityRefined.altAction",
+          "group": "navigation@-100",
+          "when": "config.antigravityRefined.icon.style == 'monochrome'"
+        },
+        {
+          "command": "antigravityRefined.togglePanel.color",
+          "alt": "antigravityRefined.altAction",
+          "group": "navigation@-100",
+          "when": "config.antigravityRefined.icon.style == 'colorful'"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "antigravityRefined.sendToChat",
+          "group": "antigravityRefined@1",
+          "when": "editorTextFocus && (editorHasSelection || antigravityRefined.lineHasDiagnostics)"
+        },
+        {
+          "submenu": "antigravityRefined.editorSubmenu",
+          "group": "antigravityRefined@2",
+          "when": "editorTextFocus"
+        }
+      ],
+      "antigravityRefined.editorSubmenu": [
+        {
+          "command": "antigravityRefined.fixDiagnostics",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "antigravityRefined.explainSelection",
+          "group": "1_actions@2",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "antigravityRefined.refactorSelection",
+          "group": "1_actions@3",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "antigravityRefined.referenceFileAndLines",
+          "group": "2_ref@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "antigravityRefined.referenceExplorerItems",
+          "group": "antigravityRefined@1",
+          "when": "resourceScheme == file || resourceScheme == vscode-remote"
+        }
+      ],
+      "terminal/context": [
+        {
+          "command": "antigravityRefined.sendTerminalSelection",
+          "group": "antigravityRefined@1",
+          "when": "terminalTextSelected"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "antigravityRefined.togglePanel.mono",
+          "when": "false"
+        },
+        {
+          "command": "antigravityRefined.togglePanel.color",
+          "when": "false"
+        },
+        {
+          "command": "antigravityRefined.altAction",
+          "when": "false"
+        },
+        {
+          "command": "antigravityRefined.referenceExplorerItems",
+          "when": "false"
+        },
+        {
+          "command": "antigravityRefined.sendTerminalSelection",
+          "when": "false"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "antigravityRefined.togglePanel",
+        "key": "ctrl+alt+a",
+        "mac": "cmd+alt+a"
+      },
+      {
+        "command": "antigravityRefined.pingPongFocus",
+        "key": "ctrl+;",
+        "mac": "cmd+;",
+        "when": "editorTextFocus",
+        "args": "toChat"
+      },
+      {
+        "command": "antigravityRefined.pingPongFocus",
+        "key": "ctrl+;",
+        "mac": "cmd+;",
+        "when": "!editorTextFocus && (focusedView == 'antigravity.panel' || antigravity.chatFocused)",
+        "args": "toEditor"
+      },
+      {
+        "command": "antigravityRefined.pingPongFocus",
+        "key": "ctrl+;",
+        "mac": "cmd+;",
+        "when": "!editorTextFocus && focusedView != 'antigravity.panel' && !antigravity.chatFocused",
+        "args": "toChat"
+      }
+    ],
+    "configuration": {
+      "title": "Antigravity Refined",
+      "properties": {
+        "antigravityRefined.icon.style": {
+          "type": "string",
+          "enum": [
+            "monochrome",
+            "colorful"
+          ],
+          "default": "monochrome",
+          "enumDescriptions": [
+            "%config.icon.style.monochrome%",
+            "%config.icon.style.colorful%"
+          ],
+          "markdownDescription": "%config.icon.style.desc%"
+        },
+        "antigravityRefined.icon.altClickBehavior": {
+          "type": "string",
+          "enum": [
+            "controlCenter",
+            "newConversation"
+          ],
+          "default": "controlCenter",
+          "enumDescriptions": [
+            "%config.icon.altClickBehavior.controlCenter%",
+            "%config.icon.altClickBehavior.newConversation%"
+          ],
+          "markdownDescription": "%config.icon.altClickBehavior.desc%"
+        },
+        "antigravityRefined.statusBar.clickBehavior": {
+          "type": "string",
+          "enum": [
+            "controlCenter",
+            "togglePanel"
+          ],
+          "default": "controlCenter",
+          "enumDescriptions": [
+            "%config.statusBar.clickBehavior.controlCenter%",
+            "%config.statusBar.clickBehavior.togglePanel%"
+          ],
+          "markdownDescription": "%config.statusBar.clickBehavior.desc%"
+        },
+        "antigravityRefined.patch.secondarySideBar": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "%config.patch.secondarySideBar.desc%"
+        },
+        "antigravityRefined.patch.fixViewSwitchFlash": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "%config.patch.fixViewSwitchFlash.desc%"
+        },
+        "antigravityRefined.patch.attachSelection": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "%config.patch.attachSelection.desc%"
+        },
+        "antigravityRefined.patch.commentsFollowConversation": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "%config.patch.commentsFollowConversation.desc%"
+        },
+        "antigravityRefined.ui.compactMode": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%config.ui.compactMode.desc%"
+        },
+        "antigravityRefined.ui.fontSize": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 24,
+          "markdownDescription": "%config.ui.fontSize.desc%"
+        },
+        "antigravityRefined.ui.codeFontSize": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 24,
+          "markdownDescription": "%config.ui.codeFontSize.desc%"
+        },
+        "antigravityRefined.ui.lineHeight": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 2.5,
+          "markdownDescription": "%config.ui.lineHeight.desc%"
+        },
+        "antigravityRefined.ui.fontFamily": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%config.ui.fontFamily.desc%"
+        },
+        "antigravityRefined.ui.codeFontFamily": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%config.ui.codeFontFamily.desc%"
+        }
+      }
+    },
+    "configurationDefaults": {
+      "terminal.integrated.commandsToSkipShell": [
+        "antigravityRefined.sendTerminalSelection",
+        "antigravityRefined.togglePanel",
+        "antigravityRefined.pingPongFocus"
+      ]
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "package": "npm run build && npx @vscode/vsce package --no-dependencies",
+    "vscode:prepublish": "npm run build",
+    "vscode:uninstall": "node ./dist/uninstall.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}
