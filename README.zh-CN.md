@@ -1,11 +1,25 @@
 # Antigravity Refined
 
-English (`README.md`) | 简体中文
+[English](README.md) | 简体中文
 
 > **Google Antigravity 一体化增强与补丁扩展**（`antigravity-refined`）——集编辑器右上角原生风开关图标、0ms 双风格切换、智能三态显隐、右侧辅助栏迁移、防闪烁、代码 ⇄ 聊天焦点闪切、Diagnostics/终端/文件树一键投喂与全自动补丁保活于一体。
 
 > [!NOTE]
 > **免责声明**：Antigravity Refined 为独立开发的非官方社区增强扩展，与 Google 无任何关联、合作或背书关系。
+
+---
+
+## 安装方式
+
+- **VS Code 插件市场**：前往 [Antigravity Refined 商店页](https://marketplace.visualstudio.com/items?itemName=tangvyn.antigravity-refined) 点击安装
+- **VS Code 快速打开（`Ctrl+P` / `Cmd+P`）**：
+  ```text
+  ext install tangvyn.antigravity-refined
+  ```
+- **手动安装 `.vsix`**：从 [GitHub Releases](https://github.com/tangvyn/antigravity-refined/releases) 下载安装包并执行：
+  ```powershell
+  code --install-extension antigravity-refined-0.1.0.vsix
+  ```
 
 ---
 

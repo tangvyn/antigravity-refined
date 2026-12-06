@@ -6,6 +6,14 @@
   "publisher": "tangvyn",
   "author": "Tangvyn",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tangvyn/antigravity-refined.git"
+  },
+  "homepage": "https://github.com/tangvyn/antigravity-refined#readme",
+  "bugs": {
+    "url": "https://github.com/tangvyn/antigravity-refined/issues"
+  },
   "icon": "resources/icon.png",
   "engines": {
     "vscode": "^1.85.0"

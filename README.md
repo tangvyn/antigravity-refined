@@ -1,11 +1,25 @@
 # Antigravity Refined
 
-English | 简体中文 (`README.zh-CN.md`)
+English | [简体中文](README.zh-CN.md)
 
 > **All-in-one VS Code enhancement & reversible patch suite for Google Antigravity** (`antigravity-refined`): top-right editor toggle icon with 0ms monochrome/colorful switching, smart 3-state visibility toggling, secondary sidebar migration, anti-flash protection, bidirectional code-to-chat focus ping-pong, and smart diagnostics/context feeding.
 
 > [!NOTE]
 > **Disclaimer**: Antigravity Refined is an independent, unofficial community enhancement extension for Google Antigravity (`google.google-antigravity`). It is not affiliated with, maintained by, or endorsed by Google.
+
+---
+
+## Installation
+
+- **VS Code Marketplace**: Install directly from the [Antigravity Refined Marketplace page](https://marketplace.visualstudio.com/items?itemName=tangvyn.antigravity-refined)
+- **Quick Open (`Ctrl+P` / `Cmd+P`)**:
+  ```text
+  ext install tangvyn.antigravity-refined
+  ```
+- **Manual `.vsix`**: Download the latest release package from [GitHub Releases](https://github.com/tangvyn/antigravity-refined/releases) and run:
+  ```powershell
+  code --install-extension antigravity-refined-0.1.0.vsix
+  ```
 
 ---
 
@@ -100,4 +114,4 @@ code --install-extension antigravity-refined-0.1.0.vsix
 
 ## License
 
-MIT (see `LICENSE`)
+MIT (see [LICENSE](LICENSE))
