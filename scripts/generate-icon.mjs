@@ -2,12 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 
-// Generates a crisp 128x128 transparent RGBA PNG icon at resources/icon.png.
-// When `--from <png>` is passed, performs area-averaged downscaling from the source PNG.
-// Otherwise renders the multi-radial Google Antigravity gradient arch procedurally.
+// Generates a crisp 128x128 original RGBA PNG icon for VS Code Marketplace listing:
+// Dark slate-indigo rounded badge + IDE window with glowing right-hand secondary sidebar + gold sparkle.
 
 const OUT_W = 128;
 const OUT_H = 128;
+const SS = 4;
 
 const crcTable = new Uint32Array(256);
 for (let n = 0; n < 256; n++) {
@@ -28,7 +28,6 @@ function chunk(type, data) {
   crcBuf.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])), 0);
   return Buffer.concat([len, typeBuf, data, crcBuf]);
 }
-
 function encodePng(w, h, rgba) {
   const raw = Buffer.alloc(h * (1 + w * 4));
   for (let y = 0; y < h; y++) {
@@ -49,176 +48,123 @@ function encodePng(w, h, rgba) {
   ]);
 }
 
-function decodePngRgba(filePath) {
-  const buf = fs.readFileSync(filePath);
-  const w = buf.readUInt32BE(16);
-  const h = buf.readUInt32BE(20);
-  let pos = 8;
-  const idats = [];
-  while (pos < buf.length) {
-    const len = buf.readUInt32BE(pos);
-    const type = buf.toString("ascii", pos + 4, pos + 8);
-    if (type === "IDAT") idats.push(buf.subarray(pos + 8, pos + 8 + len));
-    pos += 12 + len;
-  }
-  const raw = zlib.inflateSync(Buffer.concat(idats));
-  const bpp = 4;
-  const stride = w * bpp;
-  const pixels = Buffer.alloc(h * stride);
-  const paeth = (a, b, c) => {
-    const p = a + b - c;
-    const pa = Math.abs(p - a);
-    const pb = Math.abs(p - b);
-    const pc = Math.abs(p - c);
-    return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
-  };
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (stride + 1)];
-    const srcOff = y * (stride + 1) + 1;
-    const dstOff = y * stride;
-    for (let x = 0; x < stride; x++) {
-      const val = raw[srcOff + x];
-      const a = x >= bpp ? pixels[dstOff + x - bpp] : 0;
-      const b = y > 0 ? pixels[dstOff - stride + x] : 0;
-      const c = x >= bpp && y > 0 ? pixels[dstOff - stride + x - bpp] : 0;
-      let out = val;
-      if (f === 1) out = (val + a) & 255;
-      else if (f === 2) out = (val + b) & 255;
-      else if (f === 3) out = (val + ((a + b) >> 1)) & 255;
-      else if (f === 4) out = (val + paeth(a, b, c)) & 255;
-      pixels[dstOff + x] = out;
-    }
-  }
-  return { w, h, pixels };
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const mix = (a, b, t) => a + (b - a) * t;
+const mixRgb = (c0, c1, t) => [
+  mix(c0[0], c1[0], t),
+  mix(c0[1], c1[1], t),
+  mix(c0[2], c1[2], t),
+];
+
+function sdRoundedBox(px, py, cx, cy, hw, hh, r) {
+  const dx = Math.abs(px - cx) - (hw - r);
+  const dy = Math.abs(py - cy) - (hh - r);
+  const ox = Math.max(dx, 0);
+  const oy = Math.max(dy, 0);
+  return Math.hypot(ox, oy) + Math.min(Math.max(dx, dy), 0) - r;
 }
 
-function downscaleAreaAverage(srcPath) {
-  const { w: sw, h: sh, pixels } = decodePngRgba(srcPath);
-  const out = Buffer.alloc(OUT_W * OUT_H * 4);
-  for (let y = 0; y < OUT_H; y++) {
-    const sy0 = (y * sh) / OUT_H;
-    const sy1 = ((y + 1) * sh) / OUT_H;
-    for (let x = 0; x < OUT_W; x++) {
-      const sx0 = (x * sw) / OUT_W;
-      const sx1 = ((x + 1) * sw) / OUT_W;
-      let rSum = 0, gSum = 0, bSum = 0, aSum = 0, wSum = 0;
-      for (let sy = Math.floor(sy0); sy < Math.ceil(sy1); sy++) {
-        const wy = Math.min(sy + 1, sy1) - Math.max(sy, sy0);
-        for (let sx = Math.floor(sx0); sx < Math.ceil(sx1); sx++) {
-          const wx = Math.min(sx + 1, sx1) - Math.max(sx, sx0);
-          const weight = wx * wy;
-          const off = (sy * sw + sx) * 4;
-          const a = pixels[off + 3] / 255;
-          rSum += pixels[off] * a * weight;
-          gSum += pixels[off + 1] * a * weight;
-          bSum += pixels[off + 2] * a * weight;
-          aSum += a * weight;
-          wSum += weight;
-        }
-      }
-      const dst = (y * OUT_W + x) * 4;
-      const alpha = wSum > 0 ? aSum / wSum : 0;
-      if (alpha > 0.001) {
-        out[dst] = Math.min(255, Math.round(rSum / aSum));
-        out[dst + 1] = Math.min(255, Math.round(gSum / aSum));
-        out[dst + 2] = Math.min(255, Math.round(bSum / aSum));
-        out[dst + 3] = Math.min(255, Math.round(alpha * 255));
-      }
-    }
-  }
-  return out;
+function inSparkle(px, py, cx, cy, r) {
+  const dx = Math.abs(px - cx) / r;
+  const dy = Math.abs(py - cy) / r;
+  if (dx > 1 || dy > 1) return false;
+  return Math.pow(dx, 0.45) + Math.pow(dy, 0.45) <= 1.0;
 }
 
-function renderProcedural() {
-  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
-  const blend = (base, overlay, alpha) => [
-    base[0] * (1 - alpha) + overlay[0] * alpha,
-    base[1] * (1 - alpha) + overlay[1] * alpha,
-    base[2] * (1 - alpha) + overlay[2] * alpha,
-  ];
-  const radial = (px, py, cx, cy, r, c0, op0, c1, op1) => {
-    const t = clamp(Math.hypot(px - cx, py - cy) / r, 0, 1);
-    const col = [
-      c0[0] + (c1[0] - c0[0]) * t,
-      c0[1] + (c1[1] - c0[1]) * t,
-      c0[2] + (c1[2] - c0[2]) * t,
+function samplePixel(px, py) {
+  const cardDist = sdRoundedBox(px, py, 64, 64, 58, 58, 24);
+  if (cardDist > 0) return null;
+
+  const bgT = clamp((px * 0.4 + py * 0.6) / 128, 0, 1);
+  let rgb = mixRgb([14, 19, 36], [26, 34, 66], bgT);
+
+  const glow = Math.exp(-((px - 86) ** 2 + (py - 56) ** 2) / (2 * 28 * 28));
+  rgb = mixRgb(rgb, [56, 189, 248], glow * 0.22);
+
+  if (cardDist > -2.0) {
+    const rimT = clamp(px / 128, 0, 1);
+    const rimCol = mixRgb([56, 189, 248], [168, 85, 247], rimT);
+    rgb = mixRgb(rgb, rimCol, 0.42);
+  }
+
+  const winDist = sdRoundedBox(px, py, 64, 66, 41, 33, 9);
+  if (winDist <= 0) {
+    if (winDist > -2.2) {
+      rgb = mixRgb(rgb, [148, 163, 184], 0.55);
+    } else {
+      rgb = mixRgb(rgb, [22, 29, 52], 0.85);
+    }
+
+    const bars = [
+      { cx: 43, cy: 50, hw: 12, col: [100, 116, 139] },
+      { cx: 46, cy: 61, hw: 15, col: [129, 140, 248] },
+      { cx: 41, cy: 72, hw: 10, col: [100, 116, 139] },
+      { cx: 44, cy: 83, hw: 13, col: [71, 85, 105] },
     ];
-    return { col, alpha: op0 + (op1 - op0) * t };
-  };
-  const colorAt = (x, y) => {
-    const ux = (x / OUT_W) * 113;
-    const uy = (y / OUT_H) * 113;
-    let rgb = [0x31, 0x86, 0xff];
-    for (const layer of [
-      radial(ux, uy, 34, 40, 34, [0x4a, 0xb8, 0x52], 0.95, [0x31, 0x86, 0xff], 0),
-      radial(ux, uy, 77, 34, 36, [0xf0, 0x45, 0x38], 0.95, [0x31, 0x86, 0xff], 0),
-      radial(ux, uy, 55, 18, 24, [0xfb, 0xbc, 0x05], 1.0, [0xf5, 0x98, 0x27], 0),
-      radial(ux, uy, 56, 64, 34, [0x31, 0x86, 0xff], 0.92, [0x31, 0x86, 0xff], 0),
-    ]) {
-      rgb = blend(rgb, layer.col, layer.alpha);
-    }
-    return rgb;
-  };
-  const cubic = (p0, p1, p2, p3, t) => {
-    const mt = 1 - t;
-    return mt * mt * mt * p0 + 3 * mt * mt * t * p1 + 3 * mt * t * t * p2 + t * t * t * p3;
-  };
-  const curves = [
-    [[89.6992, 93.695], [94.3659, 97.195], [101.366, 94.8617], [94.9492, 88.445]],
-    [[94.9492, 88.445], [75.6992, 69.7783], [79.7825, 18.445], [55.8659, 18.445]],
-    [[55.8659, 18.445], [31.9492, 18.445], [36.0325, 69.7783], [16.7825, 88.445]],
-    [[16.7825, 88.445], [9.78251, 95.445], [17.3658, 97.195], [22.0325, 93.695]],
-    [[22.0325, 93.695], [40.1159, 81.445], [38.9492, 59.8617], [55.8659, 59.8617]],
-    [[55.8659, 59.8617], [72.7825, 59.8617], [71.6159, 81.445], [89.6992, 93.695]],
-  ];
-  const poly = [];
-  for (const [p0, p1, p2, p3] of curves) {
-    for (let i = 0; i < 40; i++) {
-      const t = i / 40;
-      poly.push([
-        (cubic(p0[0], p1[0], p2[0], p3[0], t) / 113) * OUT_W,
-        (cubic(p0[1], p1[1], p2[1], p3[1], t) / 113) * OUT_H,
-      ]);
-    }
-  }
-  const inPoly = (x, y) => {
-    let inside = false;
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      const [xi, yi] = poly[i], [xj, yj] = poly[j];
-      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-    }
-    return inside;
-  };
-  const out = Buffer.alloc(OUT_W * OUT_H * 4);
-  const SS = 4;
-  for (let y = 0; y < OUT_H; y++) {
-    for (let x = 0; x < OUT_W; x++) {
-      let rSum = 0, gSum = 0, bSum = 0, hits = 0;
-      for (let sy = 0; sy < SS; sy++) {
-        for (let sx = 0; sx < SS; sx++) {
-          const px = x + (sx + 0.5) / SS;
-          const py = y + (sy + 0.5) / SS;
-          if (!inPoly(px, py)) continue;
-          const [r, g, b] = colorAt(px, py);
-          rSum += r; gSum += g; bSum += b; hits++;
-        }
+    for (const bar of bars) {
+      if (sdRoundedBox(px, py, bar.cx, bar.cy, bar.hw, 2.5, 2.2) <= 0) {
+        rgb = mixRgb(rgb, bar.col, 0.85);
       }
-      if (hits > 0) {
-        const dst = (y * OUT_W + x) * 4;
-        out[dst] = Math.round(rSum / hits);
-        out[dst + 1] = Math.round(gSum / hits);
-        out[dst + 2] = Math.round(bSum / hits);
-        out[dst + 3] = Math.round((hits / (SS * SS)) * 255);
+    }
+
+    const sideDist = sdRoundedBox(px, py, 85.5, 66, 14.5, 28, 5.5);
+    if (sideDist <= 0) {
+      const sideT = clamp((py - 38) / 56, 0, 1);
+      const sideCol = mixRgb([56, 189, 248], [129, 140, 248], sideT);
+      rgb = mixRgb(rgb, sideCol, 0.96);
+      if (sideDist > -1.4) {
+        rgb = mixRgb(rgb, [224, 242, 254], 0.55);
+      }
+      if (sdRoundedBox(px, py, 85.5, 57, 8.5, 3, 2) <= 0) {
+        rgb = mixRgb(rgb, [15, 23, 42], 0.45);
+      }
+      if (sdRoundedBox(px, py, 83.5, 68, 6.5, 3, 2) <= 0) {
+        rgb = mixRgb(rgb, [255, 255, 255], 0.45);
+      }
+      if (sdRoundedBox(px, py, 85.5, 81, 9, 4, 2.5) <= 0) {
+        rgb = mixRgb(rgb, [255, 255, 255], 0.78);
       }
     }
   }
-  return out;
+
+  if (inSparkle(px, py, 96, 33, 15.5)) {
+    const starT = clamp((px - 82 + (py - 20)) / 28, 0, 1);
+    rgb = mixRgb([254, 240, 138], [251, 146, 60], starT);
+  }
+  if (inSparkle(px, py, 76, 26, 6.5)) {
+    rgb = [254, 249, 195];
+  }
+
+  return rgb;
 }
 
-const fromIdx = process.argv.indexOf("--from");
-const srcPath = fromIdx >= 0 ? process.argv[fromIdx + 1] : undefined;
-const rgba = srcPath && fs.existsSync(srcPath) ? downscaleAreaAverage(srcPath) : renderProcedural();
+const out = Buffer.alloc(OUT_W * OUT_H * 4);
+for (let y = 0; y < OUT_H; y++) {
+  for (let x = 0; x < OUT_W; x++) {
+    let rAcc = 0, gAcc = 0, bAcc = 0, hits = 0;
+    for (let sy = 0; sy < SS; sy++) {
+      for (let sx = 0; sx < SS; sx++) {
+        const px = x + (sx + 0.5) / SS;
+        const py = y + (sy + 0.5) / SS;
+        const col = samplePixel(px, py);
+        if (!col) continue;
+        rAcc += col[0];
+        gAcc += col[1];
+        bAcc += col[2];
+        hits++;
+      }
+    }
+    if (hits > 0) {
+      const dst = (y * OUT_W + x) * 4;
+      out[dst] = Math.min(255, Math.round(rAcc / hits));
+      out[dst + 1] = Math.min(255, Math.round(gAcc / hits));
+      out[dst + 2] = Math.min(255, Math.round(bAcc / hits));
+      out[dst + 3] = Math.round((hits / (SS * SS)) * 255);
+    }
+  }
+}
+
 const outPath = path.resolve("resources/icon.png");
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
-fs.writeFileSync(outPath, encodePng(OUT_W, OUT_H, rgba));
-console.log(`Generated ${outPath} (${OUT_W}x${OUT_H})`);
+fs.writeFileSync(outPath, encodePng(OUT_W, OUT_H, out));
+console.log(`Generated original Marketplace icon ${outPath} (${OUT_W}x${OUT_H})`);
