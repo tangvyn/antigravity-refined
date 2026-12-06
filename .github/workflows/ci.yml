@@ -30,3 +30,11 @@ jobs:
 
       - name: Package VSIX
         run: npm run package
+
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: antigravity-refined-vsix
+          path: "*.vsix"
+          if-no-files-found: error
+          retention-days: 14
